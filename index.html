@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SuperNotes v2 — Your Thinking, Amplified</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0b0f19;
+      --surface: #111827;
+      --surface2: #1a2234;
+      --border: #1e2d40;
+      --accent: #7c3aed;
+      --accent2: #a855f7;
+      --accent-glow: rgba(124,58,237,0.35);
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --cta: #7c3aed;
+      --cta-hover: #6d28d9;
+      --radius: 12px;
+      --max-w: 1100px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 40px;
+      background: rgba(11,15,25,0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-size: 1.2rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .nav-links { display: flex; gap: 28px; list-style: none; }
+    .nav-links a { font-size: 0.88rem; color: var(--text-muted); transition: color 0.2s; }
+    .nav-links a:hover { color: var(--text); }
+    .nav-cta {
+      padding: 8px 20px;
+      background: var(--accent); color: #fff;
+      border-radius: 8px; font-size: 0.88rem; font-weight: 600;
+      transition: background 0.2s;
+    }
+    .nav-cta:hover { background: var(--cta-hover); }
+
+    /* HERO */
+    .hero {
+      padding: 160px 40px 100px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+      width: 800px; height: 600px;
+      background: radial-gradient(ellipse at center, var(--accent-glow) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-badge {
+      display: inline-block;
+      padding: 6px 16px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      font-size: 0.8rem; color: var(--accent2);
+      margin-bottom: 28px;
+      letter-spacing: 0.05em;
+    }
+    .hero h1 {
+      font-size: clamp(2.8rem, 6vw, 5rem);
+      font-weight: 900;
+      line-height: 1.08;
+      margin-bottom: 24px;
+      background: linear-gradient(160deg, #fff 40%, #c4b5fd);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      font-size: clamp(1rem, 2vw, 1.25rem);
+      color: var(--text-muted);
+      max-width: 580px;
+      margin: 0 auto 40px;
+    }
+    .hero-buttons { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+    .btn-primary {
+      padding: 14px 32px;
+      background: var(--accent); color: #fff;
+      border-radius: 10px; font-size: 1rem; font-weight: 600;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 0 30px var(--accent-glow);
+    }
+    .btn-primary:hover {
+      background: var(--cta-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 40px var(--accent-glow);
+    }
+    .btn-secondary {
+      padding: 14px 32px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 10px; font-size: 1rem; font-weight: 500;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .btn-secondary:hover { border-color: var(--accent2); color: var(--text); }
+    .hero-meta {
+      margin-top: 64px;
+      display: flex; gap: 40px; justify-content: center;
+      flex-wrap: wrap;
+    }
+    .meta-item { text-align: center; }
+    .meta-item .num {
+      font-size: 2rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .meta-item .label { font-size: 0.8rem; color: var(--text-dim); margin-top: 4px; }
+
+    /* SECTION BASE */
+    .section {
+      padding: 100px 40px;
+      max-width: var(--max-w);
+      margin: 0 auto;
+    }
+    .section-tag {
+      display: inline-block;
+      font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--accent2);
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 800; line-height: 1.15;
+      margin-bottom: 16px;
+    }
+    .section-desc {
+      font-size: 1.05rem; color: var(--text-muted);
+      max-width: 560px;
+    }
+
+    /* FEATURES */
+    .features-header { text-align: center; margin-bottom: 64px; }
+    .features-header .section-desc { margin: 0 auto; }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+    }
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 36px 32px;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+    .feature-card:hover {
+      border-color: var(--accent);
+      box-shadow: 0 0 40px rgba(124,58,237,0.1);
+    }
+    .feature-icon {
+      width: 48px; height: 48px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; margin-bottom: 20px;
+    }
+    .feature-card h3 { font-size: 1.15rem; font-weight: 700; margin-bottom: 10px; }
+    .feature-card p { font-size: 0.9rem; color: var(--text-muted); line-height: 1.7; }
+
+    /* HOW IT WORKS */
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-top: 60px; }
+    .step { text-align: center; }
+    .step-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 52px; height: 52px;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 50%;
+      font-size: 1.2rem; font-weight: 800; color: var(--accent2);
+      margin-bottom: 20px;
+    }
+    .step h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 10px; }
+    .step p { font-size: 0.88rem; color: var(--text-muted); }
+
+    /* PRICING */
+    .pricing-header { text-align: center; margin-bottom: 60px; }
+    .pricing-header .section-desc { margin: 0 auto; }
+    .pricing-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+      max-width: 900px; margin: 0 auto;
+    }
+    .plan {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 40px 36px;
+      position: relative;
+      transition: border-color 0.25s;
+    }
+    .plan.popular {
+      border-color: var(--accent);
+      box-shadow: 0 0 60px rgba(124,58,237,0.15);
+    }
+    .plan-badge {
+      position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+      background: var(--accent); color: #fff;
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em;
+      padding: 4px 16px; border-radius: 100px;
+    }
+    .plan h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; }
+    .plan .price {
+      font-size: 2.6rem; font-weight: 900;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 4px;
+    }
+    .plan .price span { font-size: 0.9rem; font-weight: 400; color: var(--text-dim); }
+    .plan .desc { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 28px; }
+    .plan-features { list-style: none; margin-bottom: 32px; }
+    .plan-features li {
+      font-size: 0.88rem; color: var(--text-muted);
+      padding: 6px 0; display: flex; gap: 10px;
+    }
+    .plan-features li::before {
+      content: '✓';
+      color: var(--accent2); font-weight: 700; flex-shrink: 0;
+    }
+    .plan .btn-plan {
+      display: block; text-align: center;
+      padding: 12px 24px;
+      border-radius: 8px; font-size: 0.9rem; font-weight: 600;
+      transition: background 0.2s;
+    }
+    .plan .btn-plan.primary {
+      background: var(--accent); color: #fff;
+    }
+    .plan .btn-plan.primary:hover { background: var(--cta-hover); }
+    .plan .btn-plan.ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .plan .btn-plan.ghost:hover { border-color: var(--accent2); color: var(--text); }
+
+    /* TESTIMONIALS */
+    .testimonials-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px;
+    }
+    .testimonial {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px 28px;
+    }
+    .testimonial p {
+      font-size: 0.95rem; color: var(--text-muted);
+      line-height: 1.75; margin-bottom: 20px;
+      font-style: italic;
+    }
+    .testimonial .author {
+      display: flex; align-items: center; gap: 12px;
+    }
+    .testimonial .avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--surface2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+    }
+    .testimonial .name { font-size: 0.88rem; font-weight: 700; }
+    .testimonial .role { font-size: 0.78rem; color: var(--text-dim); }
+
+    /* CTA SECTION */
+    .cta-section {
+      text-align: center;
+      padding: 120px 40px;
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-section::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at center top, rgba(124,58,237,0.25) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .cta-section h2 {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 900; line-height: 1.1;
+      margin-bottom: 20px;
+    }
+    .cta-section p {
+      font-size: 1.1rem; color: var(--text-muted);
+      margin-bottom: 40px; max-width: 520px; margin-left: auto; margin-right: auto;
+    }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 40px;
+      text-align: center;
+      font-size: 0.82rem; color: var(--text-dim);
+    }
+    footer a { color: var(--accent2); }
+
+    /* DIVIDERS */
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border), transparent);
+      max-width: var(--max-w); margin: 0 auto;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+      nav { padding: 16px 24px; }
+      .nav-links { display: none; }
+      .hero { padding: 120px 24px 80px; }
+      .section { padding: 60px 24px; }
+      .steps { grid-template-columns: 1fr; gap: 28px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">SuperNotes v2</div>
+    <ul class="nav-links">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#testimonials">Reviews</a></li>
+    </ul>
+    <a href="#pricing" class="nav-cta">Get started</a>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-badge">✨ SuperNotes v2 — Now with AI copilot</div>
+    <h1>Your Thinking,<br />Amplified.</h1>
+    <p>SuperNotes v2 is the intelligent note-taking platform built for deep work. Capture, connect, and accelerate your ideas with AI-powered insights.</p>
+    <div class="hero-buttons">
+      <a href="#pricing" class="btn-primary">Start for free</a>
+      <a href="#features" class="btn-secondary">See features →</a>
+    </div>
+    <div class="hero-meta">
+      <div class="meta-item"><div class="num">50k+</div><div class="label">Active users</div></div>
+      <div class="meta-item"><div class="num">4.9★</div><div class="label">App store rating</div></div>
+      <div class="meta-item"><div class="num">99.9%</div><div class="label">Uptime SLA</div></div>
+      <div class="meta-item"><div class="num">12M+</div><div class="label">Notes created</div></div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- FEATURES -->
+  <section class="section" id="features">
+    <div class="features-header">
+      <div class="section-tag">Features</div>
+      <h2 class="section-title">Everything you need to think clearly</h2>
+      <p class="section-desc">From quick captures to deep research — SuperNotes v2 adapts to how you actually think, not the other way around.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">⚡</div>
+        <h3>AI Copilot</h3>
+        <p>Ask questions, summarize, and find connections across all your notes. Your personal research assistant, always available.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔗</div>
+        <h3>Bi-directional Links</h3>
+        <p>Connect ideas naturally with automatic backlinks. Build a personal knowledge graph that grows with every note you create.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📁</div>
+        <h3>Universal Capture</h3>
+        <p>Web clipper, mobile scanner, email-to-note, and keyboard shortcuts. Capture from anywhere in seconds.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🎨</div>
+        <h3>Adaptive Layouts</h3>
+        <p>Kanban boards, outliner, document editor, and journal views — switch modes without losing your work.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔒</div>
+        <h3>End-to-end Encryption</h3>
+        <p>Your notes are yours. Zero-knowledge architecture means even we can't read your data. SOC 2 Type II certified.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📱</div>
+        <h3>Native Cross-platform</h3>
+        <p>macOS, Windows, iOS, Android, and web. Real offline support with seamless sync when you're back online.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- HOW IT WORKS -->
+  <section class="section" id="how">
+    <div style="text-align:center;">
+      <div class="section-tag">How it works</div>
+      <h2 class="section-title">From idea to insight in 3 steps</h2>
+      <p class="section-desc" style="margin:0 auto;">No steep learning curve. No setup hell. Start capturing value from minute one.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h3>Capture anything</h3>
+        <p>Open the app, paste a link, dictate a thought, or type freely. Notes sync instantly across all devices.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h3>Connect the dots</h3>
+        <p>SuperNotes auto-links related notes and surfaces connections you didn't know existed.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h3>Accelerate with AI</h3>
+        <p>Ask your copilot to summarize a research thread, draft an outline, or find the insight buried in 200 notes.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- PRICING -->
+  <section class="section" id="pricing">
+    <div class="pricing-header">
+      <div class="section-tag">Pricing</div>
+      <h2 class="section-title">Simple, transparent pricing</h2>
+      <p class="section-desc">Start free. Upgrade when you're ready. No hidden fees, no surprise invoices.</p>
+    </div>
+    <div class="pricing-grid">
+      <div class="plan">
+        <h3>Free</h3>
+        <div class="price">$0<span>/mo</span></div>
+        <p class="desc">For individuals getting started</p>
+        <ul class="plan-features">
+          <li>Unlimited notes</li>
+          <li>50 AI queries/mo</li>
+          <li>2 devices sync</li>
+          <li>50MB file uploads</li>
+          <li>Basic templates</li>
+        </ul>
+        <a href="#" class="btn-plan ghost">Get started</a>
+      </div>
+      <div class="plan popular">
+        <div class="plan-badge">MOST POPULAR</div>
+        <h3>Pro</h3>
+        <div class="price">$12<span>/mo</span></div>
+        <p class="desc">For power users and professionals</p>
+        <ul class="plan-features">
+          <li>Everything in Free</li>
+          <li>Unlimited AI queries</li>
+          <li>Unlimited devices</li>
+          <li>5GB file uploads</li>
+          <li>Priority support</li>
+          <li>Custom templates</li>
+          <li>Version history (90 days)</li>
+        </ul>
+        <a href="#" class="btn-plan primary">Start free trial</a>
+      </div>
+      <div class="plan">
+        <h3>Team</h3>
+        <div class="price">$24<span>/mo per seat</span></div>
+        <p class="desc">For collaborative knowledge work</p>
+        <ul class="plan-features">
+          <li>Everything in Pro</li>
+          <li>Shared workspaces</li>
+          <li>Admin controls</li>
+          <li>SSO / SAML</li>
+          <li>50GB file uploads</li>
+          <li>Audit logs</li>
+          <li>Dedicated success manager</li>
+        </ul>
+        <a href="#" class="btn-plan ghost">Contact sales</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- TESTIMONIALS -->
+  <section class="section" id="testimonials">
+    <div style="text-align:center; margin-bottom:56px;">
+      <div class="section-tag">Reviews</div>
+      <h2 class="section-title">Loved by thinkers worldwide</h2>
+    </div>
+    <div class="testimonials-grid">
+      <div class="testimonial">
+        <p>"SuperNotes replaced Notion, Evernote, and even my text editor. The AI copilot is genuinely useful — it surfaces connections I would have missed."</p>
+        <div class="author">
+          <div class="avatar">👩‍💻</div>
+          <div>
+            <div class="name">Sarah Chen</div>
+            <div class="role">Product Lead, Stripe</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial">
+        <p>"I've tried every note app. SuperNotes is the first one that actually makes me more productive. The bidirectional links alone are worth it."</p>
+        <div class="author">
+          <div class="avatar">👨‍🎨</div>
+          <div>
+            <div class="name">Marcus Webb</div>
+            <div class="role">Design Director, Figma</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial">
+        <p>"As a researcher, I deal with thousands of notes. SuperNotes v2's AI search is like having a research assistant who never sleeps."</p>
+        <div class="author">
+          <div class="avatar">👩‍🔬</div>
+          <div>
+            <div class="name">Dr. Amara Osei</div>
+            <div class="role">Neuroscience Researcher, MIT</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <h2>Ready to think better?</h2>
+    <p>Join 50,000+ people who've upgraded how they capture and connect their ideas.</p>
+    <a href="#pricing" class="btn-primary" style="font-size:1.05rem;">Start free — no credit card needed</a>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>© 2026 SuperNotes, Inc. · <a href="#">Privacy</a> · <a href="#">Terms</a> · <a href="#">Changelog</a></p>
+  </footer>
+
+  <script>
+    // Smooth scroll for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', e => {
+        const target = document.querySelector(anchor.getAttribute('href'));
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+
+    // Intersection Observer — fade-in animation for cards
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.opacity = '1';
+          entry.target.style.transform = 'translateY(0)';
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.feature-card, .plan, .testimonial, .step').forEach(el => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(24px)';
+      el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+      observer.observe(el);
+    });
+
+    // Nav scroll — slightly reduce padding
+    const nav = document.querySelector('nav');
+    window.addEventListener('scroll', () => {
+      nav.style.padding = window.scrollY > 40 ? '12px 40px' : '18px 40px';
+    }, { passive: true });
+  </script>
+</body>
+</html>
